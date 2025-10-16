@@ -92,7 +92,7 @@ export default function Home() {
   const currentGoal = todayRecord?.goal || 10000;
 
   const handleStepDetected = useCallback(() => {
-    updateStepsMutation.mutate(currentSteps + 1);
+    updateStepsMutation.mutate(currentSteps + 3);
   }, [currentSteps, updateStepsMutation]);
 
   const { isActive, hasPermission, startDetection, stopDetection } = useStepDetection({
