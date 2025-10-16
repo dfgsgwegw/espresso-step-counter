@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { StepCounter } from "@/components/StepCounter";
 import { StatisticsCard } from "@/components/StatisticsCard";
@@ -6,7 +6,8 @@ import { GoalSetting } from "@/components/GoalSetting";
 import { StepHistory } from "@/components/StepHistory";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useToast } from "@/hooks/use-toast";
-import { Calendar, TrendingUp, Award, RotateCcw } from "lucide-react";
+import { useStepDetection } from "@/hooks/useStepDetection";
+import { Calendar, TrendingUp, Award, RotateCcw, Play, Pause } from "lucide-react";
 import { StepRecord } from "@shared/schema";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -90,6 +91,15 @@ export default function Home() {
   const currentSteps = todayRecord?.steps || 0;
   const currentGoal = todayRecord?.goal || 10000;
 
+  const handleStepDetected = useCallback(() => {
+    updateStepsMutation.mutate(currentSteps + 1);
+  }, [currentSteps, updateStepsMutation]);
+
+  const { isActive, hasPermission, startDetection, stopDetection } = useStepDetection({
+    onStep: handleStepDetected,
+    sensitivity: 1.3,
+  });
+
   const MILESTONES = [
     { steps: 1000, title: "First Sip", description: "You've taken your first 1,000 steps!" },
     { steps: 5000, title: "Morning Brew", description: "Halfway to greatness with 5,000 steps!" },
@@ -113,12 +123,12 @@ export default function Home() {
   }, [currentSteps, celebratedMilestones, toast]);
 
   const handleIncrement = () => {
-    updateStepsMutation.mutate(currentSteps + 100);
+    updateStepsMutation.mutate(currentSteps + 1);
   };
 
   const handleDecrement = () => {
-    if (currentSteps >= 100) {
-      updateStepsMutation.mutate(currentSteps - 100);
+    if (currentSteps >= 1) {
+      updateStepsMutation.mutate(currentSteps - 1);
     }
   };
 
@@ -164,6 +174,15 @@ export default function Home() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant={isActive ? "default" : "outline"}
+              size="icon"
+              className="rounded-full"
+              onClick={isActive ? stopDetection : startDetection}
+              data-testid="button-auto-detect"
+            >
+              {isActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button
@@ -207,6 +226,17 @@ export default function Home() {
               onIncrement={handleIncrement}
               onDecrement={handleDecrement}
             />
+            {isActive && (
+              <div className="flex items-center justify-center gap-2 mt-4 text-sm text-primary animate-pulse" data-testid="text-auto-detect-active">
+                <Play className="h-4 w-4" />
+                <span>Auto-detecting steps while you walk...</span>
+              </div>
+            )}
+            {hasPermission === false && (
+              <div className="flex items-center justify-center gap-2 mt-4 text-sm text-destructive" data-testid="text-permission-denied">
+                <span>Motion sensor permission denied. Please enable it in your browser settings.</span>
+              </div>
+            )}
           </section>
 
           <section className="grid grid-cols-1 md:grid-cols-3 gap-6">

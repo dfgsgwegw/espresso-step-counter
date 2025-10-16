@@ -19,7 +19,7 @@ export function StepCounter({ steps, goal, onIncrement, onDecrement }: StepCount
             <img
               src={logoUrl}
               alt="Espresso Logo"
-              className="w-20 h-20 md:w-24 md:h-24 object-contain"
+              className="w-32 h-32 md:w-40 md:h-40 object-contain"
               data-testid="img-logo"
             />
             <div className="flex flex-col items-center gap-1">
