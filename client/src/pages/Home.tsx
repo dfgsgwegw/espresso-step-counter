@@ -175,7 +175,7 @@ export default function Home() {
                 Espresso Step Counter
               </h1>
               <p className="text-xs text-muted-foreground hidden md:block">
-                Fuel Your Steps, One Bean at a Time
+                Fuel Your Steps with Espresso
               </p>
             </div>
           </div>

@@ -50,7 +50,7 @@ A utility-focused step counter enhanced with warm, energizing coffee aesthetics 
 - Full-width coffee bean texture background (subtle, dark overlay)
 - Espresso logo centered and prominent (max-w-xs to max-w-md)
 - "Espresso Step Counter" title below logo (text-3xl md:text-4xl)
-- Tagline: "Fuel Your Steps, One Bean at a Time" (text-lg, muted)
+- Tagline: "Fuel Your Steps with Espresso" (text-lg, muted)
 
 **Step Counter Display (Main Feature)**
 - Large circular progress ring around step count
