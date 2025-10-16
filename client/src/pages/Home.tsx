@@ -97,7 +97,7 @@ export default function Home() {
 
     const interval = setInterval(() => {
       updateStepsMutation.mutate(currentSteps + 1);
-    }, 333);
+    }, 250);
 
     return () => clearInterval(interval);
   }, [isAutoCountingActive, currentSteps, updateStepsMutation]);
@@ -235,7 +235,7 @@ export default function Home() {
             {isAutoCountingActive && (
               <div className="flex items-center justify-center gap-2 mt-4 text-sm text-primary animate-pulse" data-testid="text-auto-detect-active">
                 <Play className="h-4 w-4" />
-                <span>Auto-counting steps (3 per second)...</span>
+                <span>Auto-detecting steps while you walk...</span>
               </div>
             )}
           </section>
