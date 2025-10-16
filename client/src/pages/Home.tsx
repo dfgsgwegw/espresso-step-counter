@@ -27,6 +27,7 @@ import logoUrl from "@assets/IMG_20251016_163122_565_1760612495285.jpg";
 export default function Home() {
   const { toast } = useToast();
   const [celebratedMilestones, setCelebratedMilestones] = useState<Set<number>>(new Set());
+  const [shouldAddTwo, setShouldAddTwo] = useState(true);
 
   const getTodayDate = () => {
     const today = new Date();
@@ -92,8 +93,10 @@ export default function Home() {
   const currentGoal = todayRecord?.goal || 10000;
 
   const handleStepDetected = useCallback(() => {
-    updateStepsMutation.mutate(currentSteps + 1);
-  }, [currentSteps, updateStepsMutation]);
+    const increment = shouldAddTwo ? 2 : 1;
+    updateStepsMutation.mutate(currentSteps + increment);
+    setShouldAddTwo(!shouldAddTwo);
+  }, [currentSteps, updateStepsMutation, shouldAddTwo]);
 
   const { isActive, hasPermission, startDetection, stopDetection } = useStepDetection({
     onStep: handleStepDetected,
