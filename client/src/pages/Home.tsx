@@ -9,7 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useStepDetection } from "@/hooks/useStepDetection";
 import { Calendar, TrendingUp, Award, RotateCcw, Play, Pause } from "lucide-react";
 import { StepRecord } from "@shared/schema";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
+import { localStorageAPI } from "@/lib/localStorage";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -22,7 +23,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import logoUrl from "@assets/IMG_20251016_163122_565_1760612495285.jpg";
+import logoUrl from "@assets/__Espresso Symbol_caramel_1760625253302.png";
 
 export default function Home() {
   const { toast } = useToast();
@@ -35,35 +36,30 @@ export default function Home() {
   };
 
   const { data: todayRecord, isLoading } = useQuery<StepRecord>({
-    queryKey: ["/api/steps/today"],
+    queryKey: ["steps", "today"],
+    queryFn: () => Promise.resolve(localStorageAPI.getTodayRecord()),
   });
 
   const { data: allRecords = [] } = useQuery<StepRecord[]>({
-    queryKey: ["/api/steps"],
+    queryKey: ["steps", "all"],
+    queryFn: () => Promise.resolve(localStorageAPI.getAllStepRecords()),
   });
 
   const updateStepsMutation = useMutation({
     mutationFn: async (steps: number) => {
-      return apiRequest("POST", "/api/steps/update-steps", {
-        date: getTodayDate(),
-        steps,
-      });
+      return Promise.resolve(localStorageAPI.updateSteps(getTodayDate(), steps));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/steps/today"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/steps"] });
+      queryClient.invalidateQueries({ queryKey: ["steps"] });
     },
   });
 
   const updateGoalMutation = useMutation({
     mutationFn: async (goal: number) => {
-      return apiRequest("POST", "/api/steps/goal", {
-        date: getTodayDate(),
-        goal,
-      });
+      return Promise.resolve(localStorageAPI.updateGoal(getTodayDate(), goal));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/steps/today"] });
+      queryClient.invalidateQueries({ queryKey: ["steps"] });
       toast({
         title: "Goal Updated",
         description: "Your daily step goal has been updated successfully.",
@@ -73,14 +69,10 @@ export default function Home() {
 
   const resetStepsMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest("POST", "/api/steps/update-steps", {
-        date: getTodayDate(),
-        steps: 0,
-      });
+      return Promise.resolve(localStorageAPI.updateSteps(getTodayDate(), 0));
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/steps/today"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/steps"] });
+      queryClient.invalidateQueries({ queryKey: ["steps"] });
       setCelebratedMilestones(new Set());
       toast({
         title: "Steps Reset",
