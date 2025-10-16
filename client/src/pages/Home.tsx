@@ -92,12 +92,12 @@ export default function Home() {
   const currentGoal = todayRecord?.goal || 10000;
 
   const handleStepDetected = useCallback(() => {
-    updateStepsMutation.mutate(currentSteps + 3);
+    updateStepsMutation.mutate(currentSteps + 1);
   }, [currentSteps, updateStepsMutation]);
 
   const { isActive, hasPermission, startDetection, stopDetection } = useStepDetection({
     onStep: handleStepDetected,
-    sensitivity: 1.3,
+    sensitivity: 0.4,
   });
 
   const MILESTONES = [
