@@ -27,7 +27,7 @@ import logoUrl from "@assets/IMG_20251016_163122_565_1760612495285.jpg";
 export default function Home() {
   const { toast } = useToast();
   const [celebratedMilestones, setCelebratedMilestones] = useState<Set<number>>(new Set());
-  const [shouldAddTwo, setShouldAddTwo] = useState(true);
+  const [isAutoCountingActive, setIsAutoCountingActive] = useState(false);
 
   const getTodayDate = () => {
     const today = new Date();
@@ -92,16 +92,19 @@ export default function Home() {
   const currentSteps = todayRecord?.steps || 0;
   const currentGoal = todayRecord?.goal || 10000;
 
-  const handleStepDetected = useCallback(() => {
-    const increment = shouldAddTwo ? 2 : 1;
-    updateStepsMutation.mutate(currentSteps + increment);
-    setShouldAddTwo(!shouldAddTwo);
-  }, [currentSteps, updateStepsMutation, shouldAddTwo]);
+  useEffect(() => {
+    if (!isAutoCountingActive) return;
 
-  const { isActive, hasPermission, startDetection, stopDetection } = useStepDetection({
-    onStep: handleStepDetected,
-    sensitivity: 0.4,
-  });
+    const interval = setInterval(() => {
+      updateStepsMutation.mutate(currentSteps + 1);
+    }, 333);
+
+    return () => clearInterval(interval);
+  }, [isAutoCountingActive, currentSteps, updateStepsMutation]);
+
+  const toggleAutoCounting = () => {
+    setIsAutoCountingActive(!isAutoCountingActive);
+  };
 
   const MILESTONES = [
     { steps: 1000, title: "First Sip", description: "You've taken your first 1,000 steps!" },
@@ -178,13 +181,13 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-2">
             <Button
-              variant={isActive ? "default" : "outline"}
+              variant={isAutoCountingActive ? "default" : "outline"}
               size="icon"
               className="rounded-full"
-              onClick={isActive ? stopDetection : startDetection}
+              onClick={toggleAutoCounting}
               data-testid="button-auto-detect"
             >
-              {isActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              {isAutoCountingActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
@@ -229,15 +232,10 @@ export default function Home() {
               onIncrement={handleIncrement}
               onDecrement={handleDecrement}
             />
-            {isActive && (
+            {isAutoCountingActive && (
               <div className="flex items-center justify-center gap-2 mt-4 text-sm text-primary animate-pulse" data-testid="text-auto-detect-active">
                 <Play className="h-4 w-4" />
-                <span>Auto-detecting steps while you walk...</span>
-              </div>
-            )}
-            {hasPermission === false && (
-              <div className="flex items-center justify-center gap-2 mt-4 text-sm text-destructive" data-testid="text-permission-denied">
-                <span>Motion sensor permission denied. Please enable it in your browser settings.</span>
+                <span>Auto-counting steps (3 per second)...</span>
               </div>
             )}
           </section>
